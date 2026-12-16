@@ -15,310 +15,89 @@
       --text: #ffffff;
       --text-muted: #737373;
     }
-
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
-
+    * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      background-color: var(--bg);
+      background: var(--bg);
       color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
       min-height: 100vh;
       display: flex;
       justify-content: center;
       padding: 24px 16px;
-      position: relative;
     }
-
-    .container {
-      width: 100%;
-      max-width: 860px;
-      display: flex;
-      flex-direction: column;
-      gap: 16px;
-    }
-
+    .container { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
     header {
-      display: flex;
-      flex-wrap: wrap;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-      padding-bottom: 16px;
-      border-bottom: 1px solid var(--border);
+      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
     }
-
-    .title {
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: 0.12em;
-      text-transform: uppercase;
-    }
-
-    .actions {
-      display: flex;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
+    .title { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
+    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
     .btn {
-      background: var(--bg);
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      padding: 10px 16px;
-      font-size: 0.78rem;
-      font-weight: 600;
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      cursor: pointer;
-      transition: background 0.15s, color 0.15s, border-color 0.15s;
-      user-select: none;
+      display: inline-block; text-align: center;
+      background: var(--bg); color: var(--text); border: 1px solid var(--border-strong);
+      padding: 10px 16px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em;
+      text-transform: uppercase; cursor: pointer; transition: 0.15s; user-select: none;
     }
-
-    .btn:hover {
-      background: var(--text);
-      color: var(--bg);
-    }
-
-    .btn:active {
-      opacity: 0.8;
-    }
-
-    .btn-sm {
-      padding: 6px 12px;
-      font-size: 0.72rem;
-    }
-
-    .btn-delete {
-      border-color: #404040;
-      color: #a3a3a3;
-    }
-
-    .btn-delete:hover {
-      border-color: var(--border-strong);
-      background: var(--text);
-      color: var(--bg);
-    }
-
-    .row-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
+    .btn:hover { background: var(--text); color: var(--bg); }
+    .btn-sm { padding: 6px 10px; font-size: 0.72rem; }
+    .btn-delete { border-color: #404040; color: #a3a3a3; }
+    .btn-delete:hover { border-color: var(--border-strong); background: var(--text); color: var(--bg); }
+    .row-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
     .toolbar {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: var(--surface);
-      border: 1px solid var(--border);
-      padding: 10px 14px;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.82rem;
+      display: flex; justify-content: space-between; align-items: center;
+      background: var(--surface); border: 1px solid var(--border);
+      padding: 10px 14px; font-family: monospace; font-size: 0.82rem;
     }
-
-    .breadcrumbs {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 6px;
-    }
-
-    .crumb {
-      cursor: pointer;
-      color: var(--text-muted);
-      transition: color 0.15s;
-    }
-
-    .crumb:hover,
-    .crumb.active {
-      color: var(--text);
-      text-decoration: underline;
-    }
-
+    .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
+    .crumb { cursor: pointer; color: var(--text-muted); }
+    .crumb:hover, .crumb.active { color: var(--text); text-decoration: underline; }
     .status-box {
-      display: none;
-      flex-direction: column;
-      gap: 8px;
-      background: var(--surface);
-      border: 1px solid var(--border-strong);
-      padding: 12px 14px;
-      font-size: 0.8rem;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      display: none; flex-direction: column; gap: 8px; background: var(--surface);
+      border: 1px solid var(--border-strong); padding: 12px 14px; font-size: 0.8rem; font-family: monospace;
     }
-
-    .status-box.visible {
-      display: flex;
-    }
-
-    .status-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      gap: 12px;
-    }
-
-    .progress-track {
-      width: 100%;
-      height: 8px;
-      background: var(--bg);
-      border: 1px solid var(--border-strong);
-      overflow: hidden;
-    }
-
-    .progress-fill {
-      width: 0%;
-      height: 100%;
-      background: var(--text);
-      transition: width 0.15s ease-out;
-    }
-
+    .status-box.visible { display: flex; }
+    .status-header { display: flex; justify-content: space-between; gap: 12px; }
+    .progress-track { width: 100%; height: 8px; background: var(--bg); border: 1px solid var(--border-strong); }
+    .progress-fill { width: 0%; height: 100%; background: var(--text); transition: width 0.15s; }
     .drop-hint {
-      border: 1px dashed var(--border);
-      padding: 10px 14px;
-      text-align: center;
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      letter-spacing: 0.08em;
-      text-transform: uppercase;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      border: 1px dashed var(--border); padding: 10px 14px; text-align: center;
+      font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; font-family: monospace;
     }
-
     .drop-overlay {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.9);
-      border: 2px dashed var(--border-strong);
-      margin: 16px;
-      display: none;
-      align-items: center;
-      justify-content: center;
-      z-index: 9999;
-      pointer-events: none;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); border: 2px dashed var(--border-strong);
+      margin: 16px; display: none; align-items: center; justify-content: center; z-index: 9999; pointer-events: none;
     }
-
-    .drop-overlay.active {
-      display: flex;
-    }
-
+    .drop-overlay.active { display: flex; }
     .drop-overlay-text {
-      font-size: 1.1rem;
-      font-weight: 700;
-      letter-spacing: 0.14em;
-      text-transform: uppercase;
-      color: var(--text);
-      border: 1px solid var(--border-strong);
-      background: var(--bg);
-      padding: 20px 32px;
+      font-size: 1rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
+      border: 1px solid var(--border-strong); background: var(--bg); padding: 20px 32px;
     }
-
-    .file-list {
-      border: 1px solid var(--border);
-      background: var(--surface);
-      display: flex;
-      flex-direction: column;
-    }
-
+    .file-list { border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; }
     .file-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-      transition: background 0.12s;
-      gap: 12px;
+      display: flex; align-items: center; justify-content: space-between;
+      padding: 12px 14px; border-bottom: 1px solid var(--border); gap: 12px;
     }
-
-    .file-row:last-child {
-      border-bottom: none;
-    }
-
-    .file-row:hover {
-      background: var(--surface-hover);
-    }
-
-    .item-info {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      min-width: 0;
-      flex: 1;
-    }
-
-    .item-info.clickable {
-      cursor: pointer;
-    }
-
+    .file-row:last-child { border-bottom: none; }
+    .file-row:hover { background: var(--surface-hover); }
+    .item-info { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
+    .item-info.clickable { cursor: pointer; }
     .badge {
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      font-size: 0.7rem;
-      padding: 3px 6px;
-      border: 1px solid var(--border);
-      color: var(--text-muted);
-      flex-shrink: 0;
+      font-family: monospace; font-size: 0.7rem; padding: 3px 6px;
+      border: 1px solid var(--border); color: var(--text-muted); flex-shrink: 0;
     }
-
-    .badge.dir {
-      border-color: var(--text);
-      color: var(--text);
-      font-weight: 700;
-    }
-
-    .item-name {
-      font-size: 0.9rem;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .item-info.clickable:hover .item-name {
-      text-decoration: underline;
-    }
-
-    .item-meta {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-      flex-shrink: 0;
-    }
-
+    .badge.dir { border-color: var(--text); color: var(--text); font-weight: 700; }
+    .item-name { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .item-info.clickable:hover .item-name { text-decoration: underline; }
+    .item-meta { font-size: 0.75rem; color: var(--text-muted); font-family: monospace; flex-shrink: 0; }
     .empty-state {
-      padding: 48px 16px;
-      text-align: center;
-      color: var(--text-muted);
-      font-size: 0.85rem;
-      letter-spacing: 0.05em;
-      text-transform: uppercase;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 14px;
+      padding: 48px 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;
+      letter-spacing: 0.05em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 12px;
     }
-
-    input[type="file"] {
-      display: none;
-    }
-
+    input[type="file"] { display: none; }
     @media (max-width: 600px) {
-      .item-meta {
-        display: none;
-      }
-      header {
-        flex-direction: column;
-        align-items: stretch;
-      }
-      .actions {
-        display: grid;
-        grid-template-columns: 1fr 1fr;
-      }
-      .btn-sm {
-        padding: 6px 8px;
-        font-size: 0.68rem;
-      }
+      .item-meta { display: none; }
+      header { flex-direction: column; align-items: stretch; }
+      .actions { display: grid; grid-template-columns: 1fr 1fr; }
     }
   </style>
 </head>
@@ -331,8 +110,8 @@
     <header>
       <div class="title">STORAGE</div>
       <div class="actions">
-        <button class="btn" id="btnUploadFiles">Upload Files</button>
-        <button class="btn" id="btnUploadFolder">Upload Folder</button>
+        <label for="fileInput" class="btn">Upload Files</label>
+        <label for="folderInput" class="btn">Upload Folder</label>
       </div>
       <input type="file" id="fileInput" multiple />
       <input type="file" id="folderInput" webkitdirectory directory multiple />
@@ -356,21 +135,27 @@
     </div>
 
     <div class="file-list" id="fileList">
-      <div class="empty-state">Connecting to database...</div>
+      <div class="empty-state">SCRIPT NOT LOADED YET...</div>
     </div>
   </div>
 
   <script>
-    const DB_URL = "https://files-d7f0b-default-rtdb.firebaseio.com";
+    window.onerror = function (msg, url, line) {
+      var el = document.getElementById("fileList");
+      if (el) {
+        el.innerHTML = '<div class="empty-state"><div>JS ERROR (LINE ' + line + ')</div><div style="font-size:0.75rem;color:#a3a3a3;text-transform:none;">' + msg + '</div></div>';
+      }
+    };
+  </script>
 
+  <script>
+    const DB_URL = "https://files-d7f0b-default-rtdb.firebaseio.com";
     let allFiles = [];
     let currentPath = "";
     let dragCounter = 0;
 
     const fileInput = document.getElementById("fileInput");
     const folderInput = document.getElementById("folderInput");
-    const btnUploadFiles = document.getElementById("btnUploadFiles");
-    const btnUploadFolder = document.getElementById("btnUploadFolder");
     const fileListEl = document.getElementById("fileList");
     const breadcrumbsEl = document.getElementById("breadcrumbs");
     const itemCountEl = document.getElementById("itemCount");
@@ -380,21 +165,9 @@
     const progressFill = document.getElementById("progressFill");
     const dropOverlay = document.getElementById("dropOverlay");
 
-    btnUploadFiles.addEventListener("click", () => {
-      fileInput.value = "";
-      fileInput.click();
-    });
-
-    btnUploadFolder.addEventListener("click", () => {
-      folderInput.value = "";
-      folderInput.click();
-    });
-
     fileInput.addEventListener("change", (e) => {
-      const items = Array.from(e.target.files).map((file) => ({
-        file,
-        relativePath: file.name
-      }));
+      const items = Array.from(e.target.files).map((file) => ({ file, relativePath: file.name }));
+      e.target.value = "";
       uploadItems(items);
     });
 
@@ -403,115 +176,71 @@
         file,
         relativePath: file.webkitRelativePath || file.name
       }));
+      e.target.value = "";
       uploadItems(items);
     });
 
-    window.addEventListener("dragenter", (e) => {
-      e.preventDefault();
-      dragCounter++;
-      dropOverlay.classList.add("active");
-    });
-
-    window.addEventListener("dragover", (e) => {
-      e.preventDefault();
-    });
-
+    window.addEventListener("dragenter", (e) => { e.preventDefault(); dragCounter++; dropOverlay.classList.add("active"); });
+    window.addEventListener("dragover", (e) => e.preventDefault());
     window.addEventListener("dragleave", (e) => {
       e.preventDefault();
       dragCounter--;
-      if (dragCounter <= 0) {
-        dragCounter = 0;
-        dropOverlay.classList.remove("active");
-      }
+      if (dragCounter <= 0) { dragCounter = 0; dropOverlay.classList.remove("active"); }
     });
 
     window.addEventListener("drop", async (e) => {
       e.preventDefault();
       dragCounter = 0;
       dropOverlay.classList.remove("active");
-
-      const dtItems = e.dataTransfer?.items;
+      const dtItems = e.dataTransfer && e.dataTransfer.items;
       if (dtItems && dtItems.length > 0) {
         const collected = [];
         const entries = [];
-
         for (let i = 0; i < dtItems.length; i++) {
           const entry = dtItems[i].webkitGetAsEntry ? dtItems[i].webkitGetAsEntry() : null;
-          if (entry) {
-            entries.push(entry);
-          } else {
-            const file = dtItems[i].getAsFile();
-            if (file) collected.push({ file, relativePath: file.name });
+          if (entry) entries.push(entry);
+          else {
+            const f = dtItems[i].getAsFile();
+            if (f) collected.push({ file: f, relativePath: f.name });
           }
         }
-
-        for (const entry of entries) {
-          await traverseFileTree(entry, "", collected);
-        }
-
-        if (collected.length > 0) {
-          await uploadItems(collected);
-        }
-      } else if (e.dataTransfer?.files?.length > 0) {
-        const fallbackItems = Array.from(e.dataTransfer.files).map((file) => ({
-          file,
-          relativePath: file.name
-        }));
-        await uploadItems(fallbackItems);
+        for (const entry of entries) await traverseFileTree(entry, "", collected);
+        if (collected.length > 0) await uploadItems(collected);
+      } else if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        await uploadItems(Array.from(e.dataTransfer.files).map((file) => ({ file, relativePath: file.name })));
       }
     });
 
     function traverseFileTree(entry, pathPrefix, collected) {
       return new Promise((resolve) => {
         if (entry.isFile) {
-          entry.file(
-            (file) => {
-              collected.push({
-                file,
-                relativePath: pathPrefix + file.name
-              });
-              resolve();
-            },
-            () => resolve()
-          );
+          entry.file((file) => { collected.push({ file, relativePath: pathPrefix + file.name }); resolve(); }, () => resolve());
         } else if (entry.isDirectory) {
-          const dirReader = entry.createReader();
-          const readAllEntries = () => {
-            dirReader.readEntries(
-              async (results) => {
-                if (!results.length) {
-                  resolve();
-                } else {
-                  for (const childEntry of results) {
-                    await traverseFileTree(childEntry, pathPrefix + entry.name + "/", collected);
-                  }
-                  readAllEntries();
-                }
-              },
-              () => resolve()
-            );
+          const reader = entry.createReader();
+          const readAll = () => {
+            reader.readEntries(async (results) => {
+              if (!results.length) resolve();
+              else {
+                for (const child of results) await traverseFileTree(child, pathPrefix + entry.name + "/", collected);
+                readAll();
+              }
+            }, () => resolve());
           };
-          readAllEntries();
-        } else {
-          resolve();
-        }
+          readAll();
+        } else resolve();
       });
     }
 
     function setProgress(text, rightLabel, percent) {
-      if (!text) {
-        statusBox.classList.remove("visible");
-        progressFill.style.width = "0%";
-        return;
-      }
+      if (!text) { statusBox.classList.remove("visible"); progressFill.style.width = "0%"; return; }
       statusBox.classList.add("visible");
       statusText.textContent = text;
       statusProgress.textContent = rightLabel;
-      progressFill.style.width = `${Math.min(100, Math.max(0, percent))}%`;
+      progressFill.style.width = Math.min(100, Math.max(0, percent)) + "%";
     }
 
     function formatBytes(bytes) {
-      if (!bytes || bytes === 0) return "0 B";
+      if (!bytes) return "0 B";
       const sizes = ["B", "KB", "MB", "GB"];
       const i = Math.floor(Math.log(bytes) / Math.log(1024));
       return (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + " " + sizes[i];
@@ -520,10 +249,7 @@
     function fileToBase64(file) {
       return new Promise((resolve, reject) => {
         const reader = new FileReader();
-        reader.onload = () => {
-          const base64 = reader.result.split(",")[1];
-          resolve(base64);
-        };
+        reader.onload = () => resolve(reader.result.split(",")[1]);
         reader.onerror = reject;
         reader.readAsDataURL(file);
       });
@@ -535,191 +261,190 @@
         xhr.open("PUT", url, true);
         xhr.setRequestHeader("Content-Type", "application/json");
         xhr.timeout = 60000;
-
-        xhr.upload.onprogress = (e) => {
-          if (e.lengthComputable && onProgress) {
-            onProgress(e.loaded / e.total);
-          }
-        };
-
-        xhr.onload = () => {
-          if (xhr.status >= 200 && xhr.status < 300) {
-            resolve();
-          } else {
-            reject(new Error(`HTTP ${xhr.status}: ${xhr.responseText || "Upload rejected"}`));
-          }
-        };
-
+        xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
+        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error("HTTP " + xhr.status));
         xhr.ontimeout = () => reject(new Error("Upload timed out"));
         xhr.onerror = () => reject(new Error("Network error"));
         xhr.send(JSON.stringify(payloadObj));
       });
     }
 
-    function base64ToBlob(base64, mimeType = "application/octet-stream") {
-      const byteCharacters = atob(base64);
-      const byteNumbers = new Array(byteCharacters.length);
-      for (let i = 0; i < byteCharacters.length; i++) {
-        byteNumbers[i] = byteCharacters.charCodeAt(i);
-      }
-      const byteArray = new Uint8Array(byteNumbers);
-      return new Blob([byteArray], { type: mimeType });
+    function base64ToBlob(base64, mimeType) {
+      const bin = atob(base64);
+      const arr = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
+      return new Blob([arr], { type: mimeType || "application/octet-stream" });
     }
 
-    async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
       const controller = new AbortController();
       const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try {
-        return await fetch(url, { ...options, signal: controller.signal });
-      } finally {
-        clearTimeout(timer);
-      }
+      try { return await fetch(url, { ...options, signal: controller.signal }); }
+      finally { clearTimeout(timer); }
     }
 
     async function uploadItems(items) {
-      if (!items || items.length === 0) return;
-
+      if (!items || !items.length) return;
       const total = items.length;
       let completed = 0;
-
       setProgress(`UPLOADING: ${items[0].file.name}`, `0 / ${total} (0%)`, 0);
 
       for (const { file, relativePath } of items) {
         const fullPath = currentPath + relativePath;
         const fileId = "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
-
         try {
           const base64Data = await fileToBase64(file);
-
           await putJsonWithProgress(
             `${DB_URL}/vault_data/${fileId}.json`,
-            {
-              base64: base64Data,
-              type: file.type || "application/octet-stream"
-            },
-            (fileRatio) => {
-              const overallPercent = Math.round(((completed + fileRatio * 0.9) / total) * 100);
-              setProgress(
-                `UPLOADING: ${file.name}`,
-                `${completed} / ${total} (${overallPercent}%)`,
-                overallPercent
-              );
+            { base64: base64Data, type: file.type || "application/octet-stream" },
+            (ratio) => {
+              const pct = Math.round(((completed + ratio * 0.9) / total) * 100);
+              setProgress(`UPLOADING: ${file.name}`, `${completed} / ${total} (${pct}%)`, pct);
             }
           );
-
-          const metaRes = await fetchWithTimeout(
-            `${DB_URL}/vault_meta/${fileId}.json`,
-            {
-              method: "PUT",
-              headers: { "Content-Type": "application/json" },
-              body: JSON.stringify({
-                name: file.name,
-                fullPath: fullPath,
-                size: file.size,
-                type: file.type || "application/octet-stream",
-                uploadedAt: Date.now()
-              })
-            },
-            15000
-          );
-
-          if (!metaRes.ok) throw new Error(`Metadata HTTP ${metaRes.status}`);
-
+          const metaRes = await fetchWithTimeout(`${DB_URL}/vault_meta/${fileId}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: file.name, fullPath, size: file.size,
+              type: file.type || "application/octet-stream", uploadedAt: Date.now()
+            })
+          }, 15000);
+          if (!metaRes.ok) throw new Error("Metadata HTTP " + metaRes.status);
           completed++;
-          const donePercent = Math.round((completed / total) * 100);
-          setProgress(
-            completed === total ? "UPLOAD COMPLETE" : `UPLOADING: ${file.name}`,
-            `${completed} / ${total} (${donePercent}%)`,
-            donePercent
-          );
+          const donePct = Math.round((completed / total) * 100);
+          setProgress(completed === total ? "UPLOAD COMPLETE" : `UPLOADING: ${file.name}`, `${completed} / ${total} (${donePct}%)`, donePct);
         } catch (err) {
-          console.error("Upload failed:", fullPath, err);
           setProgress(`ERROR: ${err.message}`, `${completed} / ${total}`, Math.round((completed / total) * 100));
         }
       }
-
       setTimeout(() => setProgress(""), 2500);
       await fetchMetadata();
     }
 
     async function fetchMetadata() {
-      fileListEl.innerHTML = `<div class="empty-state">Connecting to database...</div>`;
+      fileListEl.innerHTML = `<div class="empty-state">CONNECTING TO DATABASE...</div>`;
       try {
-        const res = await fetchWithTimeout(`${DB_URL}/vault_meta.json`, {}, 10000);
-        if (!res.ok) {
-          throw new Error(`HTTP ${res.status} (${res.statusText || "Access Denied"})`);
-        }
+        const res = await fetchWithTimeout(`${DB_URL}/vault_meta.json`, {}, 8000);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
         const data = await res.json();
-
-        if (!data) {
-          allFiles = [];
-        } else {
-          allFiles = Object.entries(data).map(([id, val]) => ({
-            id,
-            ...val
-          }));
-        }
+        allFiles = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })) : [];
         render();
       } catch (err) {
-        console.error(err);
-        const reason =
-          err.name === "AbortError"
-            ? "Connection timed out (10s). Check network or Firebase URL."
-            : escapeHtml(err.message);
-
+        const reason = err.name === "AbortError" ? "Connection timed out (8s)" : escapeHtml(err.message);
         fileListEl.innerHTML = `
           <div class="empty-state">
             <div>DATABASE CONNECTION FAILED</div>
-            <div style="font-size: 0.75rem; color: #a3a3a3; text-transform: none;">${reason}</div>
-            <button class="btn btn-sm" id="btnRetry">Retry</button>
-          </div>
-        `;
-        document.getElementById("btnRetry").addEventListener("click", fetchMetadata);
+            <div style="font-size:0.75rem;color:#a3a3a3;text-transform:none;">${reason}</div>
+            <button class="btn btn-sm" onclick="fetchMetadata()">Retry</button>
+          </div>`;
       }
     }
 
     function render() {
       renderBreadcrumbs();
-
       const foldersMap = new Map();
-      const filesInCurrentDir = [];
+      const filesInDir = [];
 
       for (const file of allFiles) {
         if (!file.fullPath || !file.fullPath.startsWith(currentPath)) continue;
-
         const remainder = file.fullPath.slice(currentPath.length);
-        const slashIndex = remainder.indexOf("/");
-
-        if (slashIndex === -1) {
-          filesInCurrentDir.push(file);
-        } else {
-          const folderName = remainder.slice(0, slashIndex);
-          if (!foldersMap.has(folderName)) {
-            foldersMap.set(folderName, { name: folderName, count: 0, totalSize: 0 });
-          }
+        const slashIdx = remainder.indexOf("/");
+        if (slashIdx === -1) filesInDir.push(file);
+        else {
+          const folderName = remainder.slice(0, slashIdx);
+          if (!foldersMap.has(folderName)) foldersMap.set(folderName, { name: folderName, count: 0, totalSize: 0 });
           const info = foldersMap.get(folderName);
-          info.count += 1;
+          info.count++;
           info.totalSize += file.size || 0;
         }
       }
 
-      const folders = Array.from(foldersMap.values()).sort((a, b) =>
-        a.name.localeCompare(b.name)
-      );
-      filesInCurrentDir.sort((a, b) => a.name.localeCompare(b.name));
-
-      const totalItems = folders.length + filesInCurrentDir.length;
+      const folders = Array.from(foldersMap.values()).sort((a, b) => a.name.localeCompare(b.name));
+      filesInDir.sort((a, b) => a.name.localeCompare(b.name));
+      const totalItems = folders.length + filesInDir.length;
       itemCountEl.textContent = `${totalItems} ITEM${totalItems === 1 ? "" : "S"}`;
-
       fileListEl.innerHTML = "";
 
       if (currentPath !== "") {
         const backRow = document.createElement("div");
         backRow.className = "file-row";
-        backRow.innerHTML = `
-          <div class="item-info clickable">
-            <span class="badge dir">..</span>
-            <span class="item-name">PARENT DIRECTORY</span>
-          </div>
-        `;
-        backRow.querySelector(".item-info").addEventListener("click",
+        backRow.innerHTML = `<div class="item-info clickable"><span class="badge dir">..</span><span class="item-name">PARENT DIRECTORY</span></div>`;
+        backRow.querySelector(".item-info").addEventListener("click", () => {
+          const parts = currentPath.split("/").filter(Boolean);
+          parts.pop();
+          currentPath = parts.length ? parts.join("/") + "/" : "";
+          render();
+        });
+        fileListEl.appendChild(backRow);
+      }
+
+      if (totalItems === 0 && currentPath === "") {
+        fileListEl.innerHTML = `<div class="empty-state">No files or folders uploaded yet</div>`;
+        return;
+      }
+
+      for (const folder of folders) {
+        const row = document.createElement("div");
+        row.className = "file-row";
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "item-info clickable";
+        infoDiv.innerHTML = `<span class="badge dir">DIR</span><span class="item-name">${escapeHtml(folder.name)}</span><span class="item-meta">${folder.count} FILE(S) / ${formatBytes(folder.totalSize)}</span>`;
+        infoDiv.addEventListener("click", () => { currentPath += folder.name + "/"; render(); });
+
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "btn btn-sm";
+        dlBtn.textContent = "Download";
+        dlBtn.addEventListener("click", (e) => { e.stopPropagation(); downloadFolderAsZip(currentPath + folder.name + "/", folder.name); });
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-sm btn-delete";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", (e) => { e.stopPropagation(); deleteFolder(currentPath + folder.name + "/", folder.name); });
+
+        actions.append(dlBtn, delBtn);
+        row.append(infoDiv, actions);
+        fileListEl.appendChild(row);
+      }
+
+      for (const file of filesInDir) {
+        const row = document.createElement("div");
+        row.className = "file-row";
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "item-info";
+        infoDiv.innerHTML = `<span class="badge">FILE</span><span class="item-name">${escapeHtml(file.name)}</span><span class="item-meta">${formatBytes(file.size)}</span>`;
+
+        const actions = document.createElement("div");
+        actions.className = "row-actions";
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "btn btn-sm";
+        dlBtn.textContent = "Download";
+        dlBtn.addEventListener("click", () => downloadSingleFile(file));
+
+        const delBtn = document.createElement("button");
+        delBtn.className = "btn btn-sm btn-delete";
+        delBtn.textContent = "Delete";
+        delBtn.addEventListener("click", () => deleteSingleFile(file));
+
+        actions.append(dlBtn, delBtn);
+        row.append(infoDiv, actions);
+        fileListEl.appendChild(row);
+      }
+    }
+
+    function renderBreadcrumbs() {
+      breadcrumbsEl.innerHTML = "";
+      const rootCrumb = document.createElement("span");
+      rootCrumb.className = `crumb ${currentPath === "" ? "active" : ""}`;
+      rootCrumb.textContent = "ROOT";
+      rootCrumb.addEventListener("click", () => { currentPath = ""; render(); });
+      breadcrumbsEl.appendChild(rootCrumb);
+      if (!currentPath) return;
+
+      let acc = "";
+      currentPath.split("/").filter(Boolean).forEach((part, idx, arr) => {
+        const sep = document.createElement("span");
+        sep.textContent = "/";
+        sep.st
