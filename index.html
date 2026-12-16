@@ -43,22 +43,20 @@
     .drop { position:fixed; inset:16px; background:rgba(0,0,0,.92); border:2px dashed #fff; display:none; align-items:center; justify-content:center; z-index:99; pointer-events:none; font-weight:700; letter-spacing:.12em; }
     .drop.on { display:flex; }
     input[type=file] { display:none; }
-    @media(max-width:600px){ .meta{display:none;} header{flex-direction:column;align-items:stretch;} .acts{display:grid;grid-template-columns:1fr 1fr;} }
+    @media(max-width:600px){ .meta{display:none;} header{flex-direction:column;align-items:stretch;} .acts .btn{width:100%;} }
   </style>
 </head>
 <body>
-  <div class="drop" id="drop">DROP FILES OR FOLDERS TO UPLOAD</div>
+  <div class="drop" id="drop">DROP FILES TO UPLOAD</div>
   <div class="wrap">
     <header>
       <div class="title">STORAGE</div>
       <div class="acts">
         <label for="fIn" class="btn">Upload Files</label>
-        <label for="dIn" class="btn">Upload Folder</label>
       </div>
       <input type="file" id="fIn" multiple />
-      <input type="file" id="dIn" webkitdirectory directory multiple />
     </header>
-    <div class="hint">Drag and drop files or folders anywhere to upload</div>
+    <div class="hint">Drag and drop files anywhere to upload</div>
     <div class="bar">
       <div class="crumbs" id="crumbs"></div>
       <div id="cnt" style="color:var(--mut)">0 ITEMS</div>
@@ -68,7 +66,7 @@
       <div class="track"><div class="fill" id="pFill"></div></div>
     </div>
     <noscript><div class="empty">JAVASCRIPT IS DISABLED IN YOUR BROWSER</div></noscript>
-    <div class="list" id="list"><div class="empty">SCRIPT NOT LOADED YET...</div></div>
+    <div class="list" id="list"><div class="empty">CONNECTING TO DATABASE...</div></div>
   </div>
 
   <script>
@@ -81,54 +79,27 @@
     };
 
     $("fIn").onchange = (e) => {
-      const items = [...e.target.files].map(f => ({ file: f, path: f.name }));
+      const files = [...e.target.files];
       e.target.value = "";
-      upload(items);
-    };
-    $("dIn").onchange = (e) => {
-      const items = [...e.target.files].map(f => ({ file: f, path: f.webkitRelativePath || f.name }));
-      e.target.value = "";
-      upload(items);
+      upload(files);
     };
 
     window.ondragenter = (e) => { e.preventDefault(); dragN++; $("drop").classList.add("on"); };
     window.ondragover = (e) => e.preventDefault();
     window.ondragleave = (e) => { e.preventDefault(); if (--dragN <= 0) { dragN = 0; $("drop").classList.remove("on"); } };
-    window.ondrop = async (e) => {
-      e.preventDefault(); dragN = 0; $("drop").classList.remove("on");
-      const dt = e.dataTransfer?.items;
-      if (dt?.length) {
-        const out = [], entries = [];
-        for (const it of dt) {
-          const ent = it.webkitGetAsEntry?.();
-          if (ent) entries.push(ent);
-          else { const f = it.getAsFile(); if (f) out.push({ file: f, path: f.name }); }
-        }
-        for (const ent of entries) await walk(ent, "", out);
-        if (out.length) upload(out);
-      } else if (e.dataTransfer?.files?.length) {
-        upload([...e.dataTransfer.files].map(f => ({ file: f, path: f.name })));
-      }
+    window.ondrop = (e) => {
+      e.preventDefault();
+      dragN = 0;
+      $("drop").classList.remove("on");
+      const files = [...(e.dataTransfer?.files || [])].filter(f => f.size > 0 || f.type !== "");
+      if (files.length) upload(files);
     };
-
-    function walk(ent, pre, out) {
-      return new Promise(res => {
-        if (ent.isFile) ent.file(f => { out.push({ file: f, path: pre + f.name }); res(); }, res);
-        else if (ent.isDirectory) {
-          const r = ent.createReader();
-          const read = () => r.readEntries(async arr => {
-            if (!arr.length) return res();
-            for (const c of arr) await walk(c, pre + ent.name + "/", out);
-            read();
-          }, res);
-          read();
-        } else res();
-      });
-    }
 
     function prog(txt, num, pct) {
       if (!txt) { $("pBox").classList.remove("on"); $("pFill").style.width = "0%"; return; }
-      $("pBox").classList.add("on"); $("pTxt").textContent = txt; $("pNum").textContent = num;
+      $("pBox").classList.add("on");
+      $("pTxt").textContent = txt;
+      $("pNum").textContent = num;
       $("pFill").style.width = Math.min(100, Math.max(0, pct)) + "%";
     }
 
@@ -170,11 +141,11 @@
       try { return await fetch(url, { ...opt, signal: c.signal }); } finally { clearTimeout(t); }
     }
 
-    async function upload(items) {
-      if (!items.length) return;
-      let done = 0, tot = items.length;
-      prog(`UPLOADING: ${items[0].file.name}`, `0 / ${tot} (0%)`, 0);
-      for (const { file, path } of items) {
+    async function upload(files) {
+      if (!files.length) return;
+      let done = 0, tot = files.length;
+      prog(`UPLOADING: ${files[0].name}`, `0 / ${tot} (0%)`, 0);
+      for (const file of files) {
         const id = "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
         try {
           const base64 = await toB64(file);
@@ -184,7 +155,7 @@
           });
           const m = await req(`${DB}/vault_meta/${id}.json`, {
             method: "PUT", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: file.name, fullPath: curPath + path, size: file.size, type: file.type || "application/octet-stream" })
+            body: JSON.stringify({ name: file.name, fullPath: curPath + file.name, size: file.size, type: file.type || "application/octet-stream" })
           }, 15000);
           if (!m.ok) throw new Error("HTTP " + m.status);
           done++;
@@ -251,14 +222,13 @@
         lEl.appendChild(b);
       }
 
-      if (!total && !curPath) { lEl.innerHTML = `<div class="empty">No files or folders uploaded yet</div>`; return; }
+      if (!total && !curPath) { lEl.innerHTML = `<div class="empty">No files uploaded yet</div>`; return; }
 
       for (const d of dList) {
         const r = document.createElement("div"); r.className = "row";
-        r.innerHTML = `<div class="info click"><span class="tag dir">DIR</span><span class="name">${esc(d.name)}</span><span class="meta">${d.count} FILE(S) / ${fmt(d.size)}</span></div><div class="row-btns"><button class="btn btn-sm">Download</button><button class="btn btn-sm btn-del">Delete</button></div>`;
+        r.innerHTML = `<div class="info click"><span class="tag dir">DIR</span><span class="name">${esc(d.name)}</span><span class="meta">${d.count} FILE(S) / ${fmt(d.size)}</span></div><div class="row-btns"><button class="btn btn-sm btn-del">Delete</button></div>`;
         r.children[0].onclick = () => { curPath += d.name + "/"; render(); };
-        r.children[1].children[0].onclick = () => dlDir(curPath + d.name + "/", d.name);
-        r.children[1].children[1].onclick = () => delDir(curPath + d.name + "/", d.name);
+        r.children[1].children[0].onclick = () => delDir(curPath + d.name + "/", d.name);
         lEl.appendChild(r);
       }
 
@@ -308,44 +278,10 @@
       try {
         const b = await getBlob(f);
         prog(`DOWNLOADING: ${f.name}`, "1 / 1 (100%)", 100);
-        save(b, f.name); setTimeout(() => prog(""), 1200);
-      } catch (e) { prog(`ERROR: ${e.message}`, "ERROR", 0); setTimeout(() => prog(""), 2500); }
-    }
-
-    function loadJSZip() {
-      return new Promise((res, rej) => {
-        if (window.JSZip) return res(window.JSZip);
-        const s = document.createElement("script");
-        s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
-        s.onload = () => res(window.JSZip);
-        s.onerror = () => rej(new Error("Could not load JSZip"));
-        document.head.appendChild(s);
-      });
-    }
-
-    async function dlDir(pre, name) {
-      const list = allFiles.filter(f => f.fullPath.startsWith(pre));
-      if (!list.length) return;
-      try {
-        prog(`LOADING ZIP ENGINE...`, `0 / ${list.length} (0%)`, 5);
-        const JSZipLib = await loadJSZip();
-        const zip = new JSZipLib();
-        let n = 0;
-        for (const f of list) {
-          const b = await getBlob(f);
-          zip.file(f.fullPath.slice(pre.length), b);
-          n++; const p = Math.round((n/list.length)*100);
-          prog(`PACKING: ${name}`, `${n} / ${list.length} (${p}%)`, p);
-        }
-        prog(`GENERATING ZIP...`, `${n} / ${list.length} (100%)`, 100);
-        save(await zip.generateAsync({ type: "blob" }), `${name}.zip`);
+        const u = URL.createObjectURL(b), a = document.createElement("a");
+        a.href = u; a.download = f.name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
         setTimeout(() => prog(""), 1200);
       } catch (e) { prog(`ERROR: ${e.message}`, "ERROR", 0); setTimeout(() => prog(""), 2500); }
-    }
-
-    function save(blob, name) {
-      const u = URL.createObjectURL(blob), a = document.createElement("a");
-      a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
     }
 
     const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
