@@ -1,0 +1,644 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VAULT // RTDB STORAGE</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <style>
+    :root {
+      --bg: #000000;
+      --surface: #0a0a0a;
+      --surface-hover: #141414;
+      --border: #262626;
+      --border-strong: #ffffff;
+      --text: #ffffff;
+      --text-muted: #737373;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background-color: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 860px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .title {
+      font-size: 1.1rem;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+    }
+
+    .actions {
+      display: flex;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .btn {
+      background: var(--bg);
+      color: var(--text);
+      border: 1px solid var(--border-strong);
+      padding: 10px 16px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      cursor: pointer;
+      transition: background 0.15s, color 0.15s;
+      user-select: none;
+    }
+
+    .btn:hover {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .btn:active {
+      opacity: 0.8;
+    }
+
+    .btn-primary {
+      background: var(--text);
+      color: var(--bg);
+    }
+
+    .btn-primary:hover {
+      background: #d4d4d4;
+      color: var(--bg);
+    }
+
+    .btn-sm {
+      padding: 6px 12px;
+      font-size: 0.72rem;
+    }
+
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      padding: 10px 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.82rem;
+    }
+
+    .breadcrumbs {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .crumb {
+      cursor: pointer;
+      color: var(--text-muted);
+      transition: color 0.15s;
+    }
+
+    .crumb:hover,
+    .crumb.active {
+      color: var(--text);
+      text-decoration: underline;
+    }
+
+    .status-bar {
+      display: none;
+      background: var(--surface);
+      border: 1px solid var(--border-strong);
+      padding: 10px 14px;
+      font-size: 0.8rem;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .status-bar.visible {
+      display: flex;
+    }
+
+    .file-list {
+      border: 1px solid var(--border);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .file-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      transition: background 0.12s;
+      gap: 12px;
+    }
+
+    .file-row:last-child {
+      border-bottom: none;
+    }
+
+    .file-row:hover {
+      background: var(--surface-hover);
+    }
+
+    .item-info {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1;
+    }
+
+    .item-info.clickable {
+      cursor: pointer;
+    }
+
+    .badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      font-size: 0.7rem;
+      padding: 3px 6px;
+      border: 1px solid var(--border);
+      color: var(--text-muted);
+      flex-shrink: 0;
+    }
+
+    .badge.dir {
+      border-color: var(--text);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .item-name {
+      font-size: 0.9rem;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .item-info.clickable:hover .item-name {
+      text-decoration: underline;
+    }
+
+    .item-meta {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+      font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+      flex-shrink: 0;
+    }
+
+    .empty-state {
+      padding: 48px 16px;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.85rem;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    input[type="file"] {
+      display: none;
+    }
+
+    @media (max-width: 600px) {
+      .item-meta {
+        display: none;
+      }
+      header {
+        flex-direction: column;
+        align-items: stretch;
+      }
+      .actions {
+        display: grid;
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="title">STORAGE // VAULT</div>
+      <div class="actions">
+        <button class="btn btn-primary" id="btnUploadFiles">Upload Files</button>
+        <button class="btn" id="btnUploadFolder">Upload Folder</button>
+      </div>
+      <!-- Opens native file/folder manager on PC and Mobile -->
+      <input type="file" id="fileInput" multiple />
+      <input type="file" id="folderInput" webkitdirectory directory multiple />
+    </header>
+
+    <div class="toolbar">
+      <div class="breadcrumbs" id="breadcrumbs"></div>
+      <div id="itemCount" style="color: var(--text-muted);">0 ITEMS</div>
+    </div>
+
+    <div class="status-bar" id="statusBar">
+      <span id="statusText">IDLE</span>
+      <span id="statusProgress"></span>
+    </div>
+
+    <div class="file-list" id="fileList">
+      <div class="empty-state">Connecting to database...</div>
+    </div>
+  </div>
+
+  <script>
+    const DB_URL = "https://files-d7f0b-default-rtdb.firebaseio.com";
+
+    let allFiles = [];
+    let currentPath = ""; // "" = root, e.g. "MyFolder/SubFolder/"
+
+    const fileInput = document.getElementById("fileInput");
+    const folderInput = document.getElementById("folderInput");
+    const btnUploadFiles = document.getElementById("btnUploadFiles");
+    const btnUploadFolder = document.getElementById("btnUploadFolder");
+    const fileListEl = document.getElementById("fileList");
+    const breadcrumbsEl = document.getElementById("breadcrumbs");
+    const itemCountEl = document.getElementById("itemCount");
+    const statusBar = document.getElementById("statusBar");
+    const statusText = document.getElementById("statusText");
+    const statusProgress = document.getElementById("statusProgress");
+
+    btnUploadFiles.addEventListener("click", () => {
+      fileInput.value = "";
+      fileInput.click();
+    });
+
+    btnUploadFolder.addEventListener("click", () => {
+      folderInput.value = "";
+      folderInput.click();
+    });
+
+    fileInput.addEventListener("change", (e) => handleUpload(e.target.files, false));
+    folderInput.addEventListener("change", (e) => handleUpload(e.target.files, true));
+
+    function setStatus(text, progress = "") {
+      if (!text) {
+        statusBar.classList.remove("visible");
+        return;
+      }
+      statusBar.classList.add("visible");
+      statusText.textContent = text;
+      statusProgress.textContent = progress;
+    }
+
+    function formatBytes(bytes) {
+      if (!bytes || bytes === 0) return "0 B";
+      const sizes = ["B", "KB", "MB", "GB"];
+      const i = Math.floor(Math.log(bytes) / Math.log(1024));
+      return (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + " " + sizes[i];
+    }
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          // Strip "data:...;base64," prefix to save space
+          const result = reader.result;
+          const base64 = result.split(",")[1];
+          resolve(base64);
+        };
+        reader.onerror = reject;
+        reader.readAsDataURL(file);
+      });
+    }
+
+    function base64ToBlob(base64, mimeType = "application/octet-stream") {
+      const byteCharacters = atob(base64);
+      const byteNumbers = new Array(byteCharacters.length);
+      for (let i = 0; i < byteCharacters.length; i++) {
+        byteNumbers[i] = byteCharacters.charCodeAt(i);
+      }
+      const byteArray = new Uint8Array(byteNumbers);
+      return new Blob([byteArray], { type: mimeType });
+    }
+
+    async function handleUpload(fileList, isFolderUpload) {
+      const files = Array.from(fileList);
+      if (files.length === 0) return;
+
+      let completed = 0;
+      setStatus("UPLOADING...", `0 / ${files.length}`);
+
+      for (const file of files) {
+        const relativePath =
+          isFolderUpload && file.webkitRelativePath
+            ? file.webkitRelativePath
+            : file.name;
+
+        const fullPath = currentPath + relativePath;
+        const fileId = "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+
+        try {
+          const base64Data = await fileToBase64(file);
+
+          // Store file binary payload separately from metadata for fast directory listing
+          const dataRes = await fetch(`${DB_URL}/vault_data/${fileId}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              base64: base64Data,
+              type: file.type || "application/octet-stream"
+            })
+          });
+
+          if (!dataRes.ok) throw new Error("Failed to write file data");
+
+          const metaRes = await fetch(`${DB_URL}/vault_meta/${fileId}.json`, {
+            method: "PUT",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              name: file.name,
+              fullPath: fullPath,
+              size: file.size,
+              type: file.type || "application/octet-stream",
+              uploadedAt: Date.now()
+            })
+          });
+
+          if (!metaRes.ok) throw new Error("Failed to write metadata");
+
+          completed++;
+          setStatus("UPLOADING...", `${completed} / ${files.length}`);
+        } catch (err) {
+          console.error("Upload failed:", fullPath, err);
+          setStatus(`ERROR: ${file.name}`);
+        }
+      }
+
+      setStatus("UPLOAD COMPLETE", `${completed} FILE(S)`);
+      setTimeout(() => setStatus(""), 2500);
+      await fetchMetadata();
+    }
+
+    async function fetchMetadata() {
+      try {
+        const res = await fetch(`${DB_URL}/vault_meta.json`);
+        if (!res.ok) throw new Error("Database connection error");
+        const data = await res.json();
+
+        if (!data) {
+          allFiles = [];
+        } else {
+          allFiles = Object.entries(data).map(([id, val]) => ({
+            id,
+            ...val
+          }));
+        }
+        render();
+      } catch (err) {
+        console.error(err);
+        fileListEl.innerHTML = `<div class="empty-state">Database connection failed. Verify RTDB rules.</div>`;
+      }
+    }
+
+    function render() {
+      renderBreadcrumbs();
+
+      const foldersMap = new Map();
+      const filesInCurrentDir = [];
+
+      for (const file of allFiles) {
+        if (!file.fullPath || !file.fullPath.startsWith(currentPath)) continue;
+
+        const remainder = file.fullPath.slice(currentPath.length);
+        const slashIndex = remainder.indexOf("/");
+
+        if (slashIndex === -1) {
+          filesInCurrentDir.push(file);
+        } else {
+          const folderName = remainder.slice(0, slashIndex);
+          if (!foldersMap.has(folderName)) {
+            foldersMap.set(folderName, { name: folderName, count: 0, totalSize: 0 });
+          }
+          const info = foldersMap.get(folderName);
+          info.count += 1;
+          info.totalSize += file.size || 0;
+        }
+      }
+
+      const folders = Array.from(foldersMap.values()).sort((a, b) =>
+        a.name.localeCompare(b.name)
+      );
+      filesInCurrentDir.sort((a, b) => a.name.localeCompare(b.name));
+
+      const totalItems = folders.length + filesInCurrentDir.length;
+      itemCountEl.textContent = `${totalItems} ITEM${totalItems === 1 ? "" : "S"}`;
+
+      fileListEl.innerHTML = "";
+
+      if (currentPath !== "") {
+        const backRow = document.createElement("div");
+        backRow.className = "file-row";
+        backRow.innerHTML = `
+          <div class="item-info clickable">
+            <span class="badge dir">..</span>
+            <span class="item-name">PARENT DIRECTORY</span>
+          </div>
+        `;
+        backRow.querySelector(".item-info").addEventListener("click", navigateUp);
+        fileListEl.appendChild(backRow);
+      }
+
+      if (totalItems === 0 && currentPath === "") {
+        fileListEl.innerHTML = `<div class="empty-state">No files or folders uploaded yet</div>`;
+        return;
+      }
+
+      for (const folder of folders) {
+        const row = document.createElement("div");
+        row.className = "file-row";
+
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "item-info clickable";
+        infoDiv.innerHTML = `
+          <span class="badge dir">DIR</span>
+          <span class="item-name">${escapeHtml(folder.name)}</span>
+          <span class="item-meta">${folder.count} FILE(S) / ${formatBytes(folder.totalSize)}</span>
+        `;
+        infoDiv.addEventListener("click", () => {
+          currentPath += folder.name + "/";
+          render();
+        });
+
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "btn btn-sm";
+        dlBtn.textContent = "Download";
+        dlBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          downloadFolderAsZip(currentPath + folder.name + "/", folder.name);
+        });
+
+        row.appendChild(infoDiv);
+        row.appendChild(dlBtn);
+        fileListEl.appendChild(row);
+      }
+
+      for (const file of filesInCurrentDir) {
+        const row = document.createElement("div");
+        row.className = "file-row";
+
+        const infoDiv = document.createElement("div");
+        infoDiv.className = "item-info";
+        infoDiv.innerHTML = `
+          <span class="badge">FILE</span>
+          <span class="item-name">${escapeHtml(file.name)}</span>
+          <span class="item-meta">${formatBytes(file.size)}</span>
+        `;
+
+        const dlBtn = document.createElement("button");
+        dlBtn.className = "btn btn-sm";
+        dlBtn.textContent = "Download";
+        dlBtn.addEventListener("click", () => downloadSingleFile(file));
+
+        row.appendChild(infoDiv);
+        row.appendChild(dlBtn);
+        fileListEl.appendChild(row);
+      }
+    }
+
+    function renderBreadcrumbs() {
+      breadcrumbsEl.innerHTML = "";
+
+      const rootCrumb = document.createElement("span");
+      rootCrumb.className = `crumb ${currentPath === "" ? "active" : ""}`;
+      rootCrumb.textContent = "ROOT";
+      rootCrumb.addEventListener("click", () => {
+        currentPath = "";
+        render();
+      });
+      breadcrumbsEl.appendChild(rootCrumb);
+
+      if (!currentPath) return;
+
+      const parts = currentPath.split("/").filter(Boolean);
+      let accumulated = "";
+
+      parts.forEach((part, index) => {
+        const sep = document.createElement("span");
+        sep.textContent = "/";
+        sep.style.color = "var(--text-muted)";
+        breadcrumbsEl.appendChild(sep);
+
+        accumulated += part + "/";
+        const targetPath = accumulated;
+
+        const crumb = document.createElement("span");
+        crumb.className = `crumb ${index === parts.length - 1 ? "active" : ""}`;
+        crumb.textContent = part;
+        crumb.addEventListener("click", () => {
+          currentPath = targetPath;
+          render();
+        });
+        breadcrumbsEl.appendChild(crumb);
+      });
+    }
+
+    function navigateUp() {
+      const parts = currentPath.split("/").filter(Boolean);
+      parts.pop();
+      currentPath = parts.length > 0 ? parts.join("/") + "/" : "";
+      render();
+    }
+
+    async function fetchFileBlob(file) {
+      const res = await fetch(`${DB_URL}/vault_data/${file.id}.json`);
+      if (!res.ok) throw new Error("Failed to fetch file payload");
+      const payload = await res.json();
+      if (!payload || !payload.base64) throw new Error("Corrupt file data");
+      return base64ToBlob(payload.base64, payload.type || file.type);
+    }
+
+    async function downloadSingleFile(file) {
+      setStatus(`DOWNLOADING: ${file.name}`);
+      try {
+        const blob = await fetchFileBlob(file);
+        triggerBrowserDownload(blob, file.name);
+        setStatus("");
+      } catch (err) {
+        console.error(err);
+        setStatus(`DOWNLOAD FAILED: ${file.name}`);
+        setTimeout(() => setStatus(""), 2500);
+      }
+    }
+
+    async function downloadFolderAsZip(folderPrefix, folderName) {
+      const nestedFiles = allFiles.filter((f) => f.fullPath.startsWith(folderPrefix));
+      if (nestedFiles.length === 0) return;
+
+      const zip = new JSZip();
+      let fetched = 0;
+      setStatus(`PACKING FOLDER: ${folderName}`, `0 / ${nestedFiles.length}`);
+
+      for (const file of nestedFiles) {
+        const relativeInZip = file.fullPath.slice(folderPrefix.length);
+        try {
+          const blob = await fetchFileBlob(file);
+          zip.file(relativeInZip, blob);
+          fetched++;
+          setStatus(`PACKING FOLDER: ${folderName}`, `${fetched} / ${nestedFiles.length}`);
+        } catch (err) {
+          console.error("Failed to pack:", file.fullPath, err);
+        }
+      }
+
+      setStatus(`GENERATING ZIP: ${folderName}.zip`);
+      const zipBlob = await zip.generateAsync({ type: "blob" });
+      triggerBrowserDownload(zipBlob, `${folderName}.zip`);
+      setStatus("");
+    }
+
+    function triggerBrowserDownload(blob, filename) {
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      URL.revokeObjectURL(url);
+    }
+
+    function escapeHtml(str) {
+      return str
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Load directory on startup
+    fetchMetadata();
+  </script>
+</body>
+</html>
