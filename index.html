@@ -4,447 +4,352 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STORAGE</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <style>
-    :root {
-      --bg: #000000;
-      --surface: #0a0a0a;
-      --surface-hover: #141414;
-      --border: #262626;
-      --border-strong: #ffffff;
-      --text: #ffffff;
-      --text-muted: #737373;
-    }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-    body {
-      background: var(--bg);
-      color: var(--text);
-      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-      min-height: 100vh;
-      display: flex;
-      justify-content: center;
-      padding: 24px 16px;
-    }
-    .container { width: 100%; max-width: 860px; display: flex; flex-direction: column; gap: 16px; }
-    header {
-      display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
-      gap: 12px; padding-bottom: 16px; border-bottom: 1px solid var(--border);
-    }
-    .title { font-size: 1.1rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase; }
-    .actions { display: flex; gap: 10px; flex-wrap: wrap; }
-    .btn {
-      display: inline-block; text-align: center;
-      background: var(--bg); color: var(--text); border: 1px solid var(--border-strong);
-      padding: 10px 16px; font-size: 0.78rem; font-weight: 600; letter-spacing: 0.08em;
-      text-transform: uppercase; cursor: pointer; transition: 0.15s; user-select: none;
-    }
-    .btn:hover { background: var(--text); color: var(--bg); }
-    .btn-sm { padding: 6px 10px; font-size: 0.72rem; }
-    .btn-delete { border-color: #404040; color: #a3a3a3; }
-    .btn-delete:hover { border-color: var(--border-strong); background: var(--text); color: var(--bg); }
-    .row-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
-    .toolbar {
-      display: flex; justify-content: space-between; align-items: center;
-      background: var(--surface); border: 1px solid var(--border);
-      padding: 10px 14px; font-family: monospace; font-size: 0.82rem;
-    }
-    .breadcrumbs { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; }
-    .crumb { cursor: pointer; color: var(--text-muted); }
-    .crumb:hover, .crumb.active { color: var(--text); text-decoration: underline; }
-    .status-box {
-      display: none; flex-direction: column; gap: 8px; background: var(--surface);
-      border: 1px solid var(--border-strong); padding: 12px 14px; font-size: 0.8rem; font-family: monospace;
-    }
-    .status-box.visible { display: flex; }
-    .status-header { display: flex; justify-content: space-between; gap: 12px; }
-    .progress-track { width: 100%; height: 8px; background: var(--bg); border: 1px solid var(--border-strong); }
-    .progress-fill { width: 0%; height: 100%; background: var(--text); transition: width 0.15s; }
-    .drop-hint {
-      border: 1px dashed var(--border); padding: 10px 14px; text-align: center;
-      font-size: 0.75rem; color: var(--text-muted); letter-spacing: 0.08em; text-transform: uppercase; font-family: monospace;
-    }
-    .drop-overlay {
-      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.9); border: 2px dashed var(--border-strong);
-      margin: 16px; display: none; align-items: center; justify-content: center; z-index: 9999; pointer-events: none;
-    }
-    .drop-overlay.active { display: flex; }
-    .drop-overlay-text {
-      font-size: 1rem; font-weight: 700; letter-spacing: 0.14em; text-transform: uppercase;
-      border: 1px solid var(--border-strong); background: var(--bg); padding: 20px 32px;
-    }
-    .file-list { border: 1px solid var(--border); background: var(--surface); display: flex; flex-direction: column; }
-    .file-row {
-      display: flex; align-items: center; justify-content: space-between;
-      padding: 12px 14px; border-bottom: 1px solid var(--border); gap: 12px;
-    }
-    .file-row:last-child { border-bottom: none; }
-    .file-row:hover { background: var(--surface-hover); }
-    .item-info { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1; }
-    .item-info.clickable { cursor: pointer; }
-    .badge {
-      font-family: monospace; font-size: 0.7rem; padding: 3px 6px;
-      border: 1px solid var(--border); color: var(--text-muted); flex-shrink: 0;
-    }
-    .badge.dir { border-color: var(--text); color: var(--text); font-weight: 700; }
-    .item-name { font-size: 0.9rem; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-    .item-info.clickable:hover .item-name { text-decoration: underline; }
-    .item-meta { font-size: 0.75rem; color: var(--text-muted); font-family: monospace; flex-shrink: 0; }
-    .empty-state {
-      padding: 48px 16px; text-align: center; color: var(--text-muted); font-size: 0.85rem;
-      letter-spacing: 0.05em; text-transform: uppercase; display: flex; flex-direction: column; align-items: center; gap: 12px;
-    }
-    input[type="file"] { display: none; }
-    @media (max-width: 600px) {
-      .item-meta { display: none; }
-      header { flex-direction: column; align-items: stretch; }
-      .actions { display: grid; grid-template-columns: 1fr 1fr; }
-    }
+    :root { --bg:#000; --surf:#0a0a0a; --hov:#141414; --brd:#262626; --txt:#fff; --mut:#737373; }
+    * { box-sizing:border-box; margin:0; padding:0; }
+    body { background:var(--bg); color:var(--txt); font-family:system-ui,-apple-system,sans-serif; min-height:100vh; display:flex; justify-content:center; padding:24px 16px; }
+    .wrap { width:100%; max-width:860px; display:flex; flex-direction:column; gap:14px; }
+    header { display:flex; flex-wrap:wrap; justify-content:space-between; align-items:center; gap:12px; padding-bottom:14px; border-bottom:1px solid var(--brd); }
+    .title { font-size:1.1rem; font-weight:700; letter-spacing:.12em; }
+    .acts { display:flex; gap:10px; }
+    .btn { display:inline-block; text-align:center; background:#000; color:#fff; border:1px solid #fff; padding:10px 16px; font-size:.76rem; font-weight:600; letter-spacing:.08em; text-transform:uppercase; cursor:pointer; user-select:none; }
+    .btn:hover { background:#fff; color:#000; }
+    .btn-sm { padding:6px 10px; font-size:.7rem; }
+    .btn-del { border-color:#404040; color:#a3a3a3; }
+    .btn-del:hover { border-color:#fff; background:#fff; color:#000; }
+    .hint { border:1px dashed var(--brd); padding:9px; text-align:center; font-size:.72rem; color:var(--mut); letter-spacing:.08em; text-transform:uppercase; font-family:monospace; }
+    .bar { display:flex; justify-content:space-between; align-items:center; background:var(--surf); border:1px solid var(--brd); padding:10px 14px; font-family:monospace; font-size:.8rem; }
+    .crumbs { display:flex; flex-wrap:wrap; align-items:center; gap:6px; }
+    .crumb { cursor:pointer; color:var(--mut); }
+    .crumb:hover, .crumb.active { color:#fff; text-decoration:underline; }
+    .prog-box { display:none; flex-direction:column; gap:8px; background:var(--surf); border:1px solid #fff; padding:12px 14px; font-size:.78rem; font-family:monospace; }
+    .prog-box.on { display:flex; }
+    .prog-top { display:flex; justify-content:space-between; gap:10px; }
+    .track { width:100%; height:8px; background:#000; border:1px solid #fff; }
+    .fill { width:0%; height:100%; background:#fff; transition:width .15s; }
+    .list { border:1px solid var(--brd); background:var(--surf); display:flex; flex-direction:column; }
+    .row { display:flex; align-items:center; justify-content:space-between; padding:12px 14px; border-bottom:1px solid var(--brd); gap:10px; }
+    .row:last-child { border-bottom:none; }
+    .row:hover { background:var(--hov); }
+    .info { display:flex; align-items:center; gap:10px; min-width:0; flex:1; }
+    .info.click { cursor:pointer; }
+    .info.click:hover .name { text-decoration:underline; }
+    .tag { font-family:monospace; font-size:.68rem; padding:2px 6px; border:1px solid var(--brd); color:var(--mut); flex-shrink:0; }
+    .tag.dir { border-color:#fff; color:#fff; font-weight:700; }
+    .name { font-size:.88rem; white-space:nowrap; overflow:hidden; text-overflow:ellipsis; }
+    .meta { font-size:.74rem; color:var(--mut); font-family:monospace; flex-shrink:0; }
+    .row-btns { display:flex; gap:6px; flex-shrink:0; }
+    .empty { padding:44px 16px; text-align:center; color:var(--mut); font-size:.82rem; letter-spacing:.05em; text-transform:uppercase; display:flex; flex-direction:column; align-items:center; gap:12px; }
+    .drop { position:fixed; inset:16px; background:rgba(0,0,0,.92); border:2px dashed #fff; display:none; align-items:center; justify-content:center; z-index:99; pointer-events:none; font-weight:700; letter-spacing:.12em; }
+    .drop.on { display:flex; }
+    input[type=file] { display:none; }
+    @media(max-width:600px){ .meta{display:none;} header{flex-direction:column;align-items:stretch;} .acts{display:grid;grid-template-columns:1fr 1fr;} }
   </style>
 </head>
 <body>
-  <div class="drop-overlay" id="dropOverlay">
-    <div class="drop-overlay-text">DROP FILES OR FOLDERS TO UPLOAD</div>
-  </div>
-
-  <div class="container">
+  <div class="drop" id="drop">DROP FILES OR FOLDERS TO UPLOAD</div>
+  <div class="wrap">
     <header>
       <div class="title">STORAGE</div>
-      <div class="actions">
-        <label for="fileInput" class="btn">Upload Files</label>
-        <label for="folderInput" class="btn">Upload Folder</label>
+      <div class="acts">
+        <label for="fIn" class="btn">Upload Files</label>
+        <label for="dIn" class="btn">Upload Folder</label>
       </div>
-      <input type="file" id="fileInput" multiple />
-      <input type="file" id="folderInput" webkitdirectory directory multiple />
+      <input type="file" id="fIn" multiple />
+      <input type="file" id="dIn" webkitdirectory directory multiple />
     </header>
-
-    <div class="drop-hint">Drag and drop files or folders anywhere to upload</div>
-
-    <div class="toolbar">
-      <div class="breadcrumbs" id="breadcrumbs"></div>
-      <div id="itemCount" style="color: var(--text-muted);">0 ITEMS</div>
+    <div class="hint">Drag and drop files or folders anywhere to upload</div>
+    <div class="bar">
+      <div class="crumbs" id="crumbs"></div>
+      <div id="cnt" style="color:var(--mut)">0 ITEMS</div>
     </div>
-
-    <div class="status-box" id="statusBox">
-      <div class="status-header">
-        <span id="statusText">IDLE</span>
-        <span id="statusProgress">0 / 0 (0%)</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
+    <div class="prog-box" id="pBox">
+      <div class="prog-top"><span id="pTxt">IDLE</span><span id="pNum">0 / 0 (0%)</span></div>
+      <div class="track"><div class="fill" id="pFill"></div></div>
     </div>
-
-    <div class="file-list" id="fileList">
-      <div class="empty-state">SCRIPT NOT LOADED YET...</div>
-    </div>
+    <noscript><div class="empty">JAVASCRIPT IS DISABLED IN YOUR BROWSER</div></noscript>
+    <div class="list" id="list"><div class="empty">SCRIPT NOT LOADED YET...</div></div>
   </div>
 
   <script>
-    window.onerror = function (msg, url, line) {
-      var el = document.getElementById("fileList");
-      if (el) {
-        el.innerHTML = '<div class="empty-state"><div>JS ERROR (LINE ' + line + ')</div><div style="font-size:0.75rem;color:#a3a3a3;text-transform:none;">' + msg + '</div></div>';
+    const DB = "https://files-d7f0b-default-rtdb.firebaseio.com";
+    const $ = (id) => document.getElementById(id);
+    let allFiles = [], curPath = "", dragN = 0;
+
+    window.onerror = (m, u, l) => {
+      $("list").innerHTML = `<div class="empty"><div>JS ERROR (LINE ${l})</div><div style="font-size:.74rem;color:#a3a3a3;text-transform:none">${m}</div></div>`;
+    };
+
+    $("fIn").onchange = (e) => {
+      const items = [...e.target.files].map(f => ({ file: f, path: f.name }));
+      e.target.value = "";
+      upload(items);
+    };
+    $("dIn").onchange = (e) => {
+      const items = [...e.target.files].map(f => ({ file: f, path: f.webkitRelativePath || f.name }));
+      e.target.value = "";
+      upload(items);
+    };
+
+    window.ondragenter = (e) => { e.preventDefault(); dragN++; $("drop").classList.add("on"); };
+    window.ondragover = (e) => e.preventDefault();
+    window.ondragleave = (e) => { e.preventDefault(); if (--dragN <= 0) { dragN = 0; $("drop").classList.remove("on"); } };
+    window.ondrop = async (e) => {
+      e.preventDefault(); dragN = 0; $("drop").classList.remove("on");
+      const dt = e.dataTransfer?.items;
+      if (dt?.length) {
+        const out = [], entries = [];
+        for (const it of dt) {
+          const ent = it.webkitGetAsEntry?.();
+          if (ent) entries.push(ent);
+          else { const f = it.getAsFile(); if (f) out.push({ file: f, path: f.name }); }
+        }
+        for (const ent of entries) await walk(ent, "", out);
+        if (out.length) upload(out);
+      } else if (e.dataTransfer?.files?.length) {
+        upload([...e.dataTransfer.files].map(f => ({ file: f, path: f.name })));
       }
     };
-  </script>
 
-  <script>
-    const DB_URL = "https://files-d7f0b-default-rtdb.firebaseio.com";
-    let allFiles = [];
-    let currentPath = "";
-    let dragCounter = 0;
-
-    const fileInput = document.getElementById("fileInput");
-    const folderInput = document.getElementById("folderInput");
-    const fileListEl = document.getElementById("fileList");
-    const breadcrumbsEl = document.getElementById("breadcrumbs");
-    const itemCountEl = document.getElementById("itemCount");
-    const statusBox = document.getElementById("statusBox");
-    const statusText = document.getElementById("statusText");
-    const statusProgress = document.getElementById("statusProgress");
-    const progressFill = document.getElementById("progressFill");
-    const dropOverlay = document.getElementById("dropOverlay");
-
-    fileInput.addEventListener("change", (e) => {
-      const items = Array.from(e.target.files).map((file) => ({ file, relativePath: file.name }));
-      e.target.value = "";
-      uploadItems(items);
-    });
-
-    folderInput.addEventListener("change", (e) => {
-      const items = Array.from(e.target.files).map((file) => ({
-        file,
-        relativePath: file.webkitRelativePath || file.name
-      }));
-      e.target.value = "";
-      uploadItems(items);
-    });
-
-    window.addEventListener("dragenter", (e) => { e.preventDefault(); dragCounter++; dropOverlay.classList.add("active"); });
-    window.addEventListener("dragover", (e) => e.preventDefault());
-    window.addEventListener("dragleave", (e) => {
-      e.preventDefault();
-      dragCounter--;
-      if (dragCounter <= 0) { dragCounter = 0; dropOverlay.classList.remove("active"); }
-    });
-
-    window.addEventListener("drop", async (e) => {
-      e.preventDefault();
-      dragCounter = 0;
-      dropOverlay.classList.remove("active");
-      const dtItems = e.dataTransfer && e.dataTransfer.items;
-      if (dtItems && dtItems.length > 0) {
-        const collected = [];
-        const entries = [];
-        for (let i = 0; i < dtItems.length; i++) {
-          const entry = dtItems[i].webkitGetAsEntry ? dtItems[i].webkitGetAsEntry() : null;
-          if (entry) entries.push(entry);
-          else {
-            const f = dtItems[i].getAsFile();
-            if (f) collected.push({ file: f, relativePath: f.name });
-          }
-        }
-        for (const entry of entries) await traverseFileTree(entry, "", collected);
-        if (collected.length > 0) await uploadItems(collected);
-      } else if (e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files.length > 0) {
-        await uploadItems(Array.from(e.dataTransfer.files).map((file) => ({ file, relativePath: file.name })));
-      }
-    });
-
-    function traverseFileTree(entry, pathPrefix, collected) {
-      return new Promise((resolve) => {
-        if (entry.isFile) {
-          entry.file((file) => { collected.push({ file, relativePath: pathPrefix + file.name }); resolve(); }, () => resolve());
-        } else if (entry.isDirectory) {
-          const reader = entry.createReader();
-          const readAll = () => {
-            reader.readEntries(async (results) => {
-              if (!results.length) resolve();
-              else {
-                for (const child of results) await traverseFileTree(child, pathPrefix + entry.name + "/", collected);
-                readAll();
-              }
-            }, () => resolve());
-          };
-          readAll();
-        } else resolve();
+    function walk(ent, pre, out) {
+      return new Promise(res => {
+        if (ent.isFile) ent.file(f => { out.push({ file: f, path: pre + f.name }); res(); }, res);
+        else if (ent.isDirectory) {
+          const r = ent.createReader();
+          const read = () => r.readEntries(async arr => {
+            if (!arr.length) return res();
+            for (const c of arr) await walk(c, pre + ent.name + "/", out);
+            read();
+          }, res);
+          read();
+        } else res();
       });
     }
 
-    function setProgress(text, rightLabel, percent) {
-      if (!text) { statusBox.classList.remove("visible"); progressFill.style.width = "0%"; return; }
-      statusBox.classList.add("visible");
-      statusText.textContent = text;
-      statusProgress.textContent = rightLabel;
-      progressFill.style.width = Math.min(100, Math.max(0, percent)) + "%";
+    function prog(txt, num, pct) {
+      if (!txt) { $("pBox").classList.remove("on"); $("pFill").style.width = "0%"; return; }
+      $("pBox").classList.add("on"); $("pTxt").textContent = txt; $("pNum").textContent = num;
+      $("pFill").style.width = Math.min(100, Math.max(0, pct)) + "%";
     }
 
-    function formatBytes(bytes) {
-      if (!bytes) return "0 B";
-      const sizes = ["B", "KB", "MB", "GB"];
-      const i = Math.floor(Math.log(bytes) / Math.log(1024));
-      return (bytes / Math.pow(1024, i)).toFixed(i === 0 ? 0 : 1) + " " + sizes[i];
+    function fmt(b) {
+      if (!b) return "0 B";
+      const u = ["B","KB","MB","GB"], i = Math.floor(Math.log(b)/Math.log(1024));
+      return (b/Math.pow(1024,i)).toFixed(i?1:0) + " " + u[i];
     }
 
-    function fileToBase64(file) {
-      return new Promise((resolve, reject) => {
-        const reader = new FileReader();
-        reader.onload = () => resolve(reader.result.split(",")[1]);
-        reader.onerror = reject;
-        reader.readAsDataURL(file);
-      });
-    }
+    const toB64 = (f) => new Promise((res, rej) => {
+      const r = new FileReader();
+      r.onload = () => res(r.result.split(",")[1]);
+      r.onerror = rej;
+      r.readAsDataURL(f);
+    });
 
-    function putJsonWithProgress(url, payloadObj, onProgress) {
-      return new Promise((resolve, reject) => {
-        const xhr = new XMLHttpRequest();
-        xhr.open("PUT", url, true);
-        xhr.setRequestHeader("Content-Type", "application/json");
-        xhr.timeout = 60000;
-        xhr.upload.onprogress = (e) => { if (e.lengthComputable && onProgress) onProgress(e.loaded / e.total); };
-        xhr.onload = () => (xhr.status >= 200 && xhr.status < 300) ? resolve() : reject(new Error("HTTP " + xhr.status));
-        xhr.ontimeout = () => reject(new Error("Upload timed out"));
-        xhr.onerror = () => reject(new Error("Network error"));
-        xhr.send(JSON.stringify(payloadObj));
-      });
-    }
-
-    function base64ToBlob(base64, mimeType) {
-      const bin = atob(base64);
-      const arr = new Uint8Array(bin.length);
+    function toBlob(b64, type) {
+      const bin = atob(b64), arr = new Uint8Array(bin.length);
       for (let i = 0; i < bin.length; i++) arr[i] = bin.charCodeAt(i);
-      return new Blob([arr], { type: mimeType || "application/octet-stream" });
+      return new Blob([arr], { type: type || "application/octet-stream" });
     }
 
-    async function fetchWithTimeout(url, options = {}, timeoutMs = 8000) {
-      const controller = new AbortController();
-      const timer = setTimeout(() => controller.abort(), timeoutMs);
-      try { return await fetch(url, { ...options, signal: controller.signal }); }
-      finally { clearTimeout(timer); }
+    function putXHR(url, obj, onP) {
+      return new Promise((res, rej) => {
+        const x = new XMLHttpRequest();
+        x.open("PUT", url, true);
+        x.setRequestHeader("Content-Type", "application/json");
+        x.timeout = 60000;
+        x.upload.onprogress = (e) => { if (e.lengthComputable && onP) onP(e.loaded / e.total); };
+        x.onload = () => (x.status >= 200 && x.status < 300) ? res() : rej(new Error("HTTP " + x.status));
+        x.ontimeout = () => rej(new Error("Timeout"));
+        x.onerror = () => rej(new Error("Network error"));
+        x.send(JSON.stringify(obj));
+      });
     }
 
-    async function uploadItems(items) {
-      if (!items || !items.length) return;
-      const total = items.length;
-      let completed = 0;
-      setProgress(`UPLOADING: ${items[0].file.name}`, `0 / ${total} (0%)`, 0);
+    async function req(url, opt = {}, ms = 10000) {
+      const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
+      try { return await fetch(url, { ...opt, signal: c.signal }); } finally { clearTimeout(t); }
+    }
 
-      for (const { file, relativePath } of items) {
-        const fullPath = currentPath + relativePath;
-        const fileId = "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 8);
+    async function upload(items) {
+      if (!items.length) return;
+      let done = 0, tot = items.length;
+      prog(`UPLOADING: ${items[0].file.name}`, `0 / ${tot} (0%)`, 0);
+      for (const { file, path } of items) {
+        const id = "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
         try {
-          const base64Data = await fileToBase64(file);
-          await putJsonWithProgress(
-            `${DB_URL}/vault_data/${fileId}.json`,
-            { base64: base64Data, type: file.type || "application/octet-stream" },
-            (ratio) => {
-              const pct = Math.round(((completed + ratio * 0.9) / total) * 100);
-              setProgress(`UPLOADING: ${file.name}`, `${completed} / ${total} (${pct}%)`, pct);
-            }
-          );
-          const metaRes = await fetchWithTimeout(`${DB_URL}/vault_meta/${fileId}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              name: file.name, fullPath, size: file.size,
-              type: file.type || "application/octet-stream", uploadedAt: Date.now()
-            })
+          const base64 = await toB64(file);
+          await putXHR(`${DB}/vault_data/${id}.json`, { base64, type: file.type || "application/octet-stream" }, r => {
+            const p = Math.round(((done + r * 0.9) / tot) * 100);
+            prog(`UPLOADING: ${file.name}`, `${done} / ${tot} (${p}%)`, p);
+          });
+          const m = await req(`${DB}/vault_meta/${id}.json`, {
+            method: "PUT", headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ name: file.name, fullPath: curPath + path, size: file.size, type: file.type || "application/octet-stream" })
           }, 15000);
-          if (!metaRes.ok) throw new Error("Metadata HTTP " + metaRes.status);
-          completed++;
-          const donePct = Math.round((completed / total) * 100);
-          setProgress(completed === total ? "UPLOAD COMPLETE" : `UPLOADING: ${file.name}`, `${completed} / ${total} (${donePct}%)`, donePct);
-        } catch (err) {
-          setProgress(`ERROR: ${err.message}`, `${completed} / ${total}`, Math.round((completed / total) * 100));
+          if (!m.ok) throw new Error("HTTP " + m.status);
+          done++;
+          const dp = Math.round((done / tot) * 100);
+          prog(done === tot ? "UPLOAD COMPLETE" : `UPLOADING: ${file.name}`, `${done} / ${tot} (${dp}%)`, dp);
+        } catch (e) {
+          prog(`ERROR: ${e.message}`, `${done} / ${tot}`, Math.round((done / tot) * 100));
         }
       }
-      setTimeout(() => setProgress(""), 2500);
-      await fetchMetadata();
+      setTimeout(() => prog(""), 2500);
+      load();
     }
 
-    async function fetchMetadata() {
-      fileListEl.innerHTML = `<div class="empty-state">CONNECTING TO DATABASE...</div>`;
+    async function load() {
+      $("list").innerHTML = `<div class="empty">CONNECTING TO DATABASE...</div>`;
       try {
-        const res = await fetchWithTimeout(`${DB_URL}/vault_meta.json`, {}, 8000);
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
-        const data = await res.json();
-        allFiles = data ? Object.entries(data).map(([id, val]) => ({ id, ...val })) : [];
+        const r = await req(`${DB}/vault_meta.json`, {}, 10000);
+        if (!r.ok) throw new Error(`HTTP ${r.status}`);
+        const d = await r.json();
+        allFiles = d ? Object.entries(d).map(([id, v]) => ({ id, ...v })) : [];
         render();
-      } catch (err) {
-        const reason = err.name === "AbortError" ? "Connection timed out (8s)" : escapeHtml(err.message);
-        fileListEl.innerHTML = `
-          <div class="empty-state">
-            <div>DATABASE CONNECTION FAILED</div>
-            <div style="font-size:0.75rem;color:#a3a3a3;text-transform:none;">${reason}</div>
-            <button class="btn btn-sm" onclick="fetchMetadata()">Retry</button>
-          </div>`;
+      } catch (e) {
+        const msg = e.name === "AbortError" ? "Connection timed out (10s)" : esc(e.message);
+        $("list").innerHTML = `<div class="empty"><div>CONNECTION FAILED</div><div style="font-size:.74rem;color:#a3a3a3;text-transform:none">${msg}</div><button class="btn btn-sm" onclick="load()">Retry</button></div>`;
       }
     }
 
     function render() {
-      renderBreadcrumbs();
-      const foldersMap = new Map();
-      const filesInDir = [];
+      const cEl = $("crumbs"); cEl.innerHTML = "";
+      const root = document.createElement("span");
+      root.className = `crumb ${!curPath ? "active" : ""}`; root.textContent = "ROOT";
+      root.onclick = () => { curPath = ""; render(); }; cEl.appendChild(root);
+      let acc = "";
+      curPath.split("/").filter(Boolean).forEach((p, i, a) => {
+        cEl.insertAdjacentHTML("beforeend", `<span style="color:var(--mut)">/</span>`);
+        acc += p + "/"; const t = acc;
+        const s = document.createElement("span");
+        s.className = `crumb ${i === a.length - 1 ? "active" : ""}`; s.textContent = p;
+        s.onclick = () => { curPath = t; render(); }; cEl.appendChild(s);
+      });
 
-      for (const file of allFiles) {
-        if (!file.fullPath || !file.fullPath.startsWith(currentPath)) continue;
-        const remainder = file.fullPath.slice(currentPath.length);
-        const slashIdx = remainder.indexOf("/");
-        if (slashIdx === -1) filesInDir.push(file);
+      const dirs = new Map(), files = [];
+      for (const f of allFiles) {
+        if (!f.fullPath?.startsWith(curPath)) continue;
+        const rem = f.fullPath.slice(curPath.length), idx = rem.indexOf("/");
+        if (idx === -1) files.push(f);
         else {
-          const folderName = remainder.slice(0, slashIdx);
-          if (!foldersMap.has(folderName)) foldersMap.set(folderName, { name: folderName, count: 0, totalSize: 0 });
-          const info = foldersMap.get(folderName);
-          info.count++;
-          info.totalSize += file.size || 0;
+          const dn = rem.slice(0, idx);
+          if (!dirs.has(dn)) dirs.set(dn, { name: dn, count: 0, size: 0 });
+          const inf = dirs.get(dn); inf.count++; inf.size += f.size || 0;
         }
       }
 
-      const folders = Array.from(foldersMap.values()).sort((a, b) => a.name.localeCompare(b.name));
-      filesInDir.sort((a, b) => a.name.localeCompare(b.name));
-      const totalItems = folders.length + filesInDir.length;
-      itemCountEl.textContent = `${totalItems} ITEM${totalItems === 1 ? "" : "S"}`;
-      fileListEl.innerHTML = "";
+      const dList = [...dirs.values()].sort((a,b) => a.name.localeCompare(b.name));
+      files.sort((a,b) => a.name.localeCompare(b.name));
+      const total = dList.length + files.length;
+      $("cnt").textContent = `${total} ITEM${total === 1 ? "" : "S"}`;
+      const lEl = $("list"); lEl.innerHTML = "";
 
-      if (currentPath !== "") {
-        const backRow = document.createElement("div");
-        backRow.className = "file-row";
-        backRow.innerHTML = `<div class="item-info clickable"><span class="badge dir">..</span><span class="item-name">PARENT DIRECTORY</span></div>`;
-        backRow.querySelector(".item-info").addEventListener("click", () => {
-          const parts = currentPath.split("/").filter(Boolean);
-          parts.pop();
-          currentPath = parts.length ? parts.join("/") + "/" : "";
-          render();
-        });
-        fileListEl.appendChild(backRow);
+      if (curPath) {
+        const b = document.createElement("div"); b.className = "row";
+        b.innerHTML = `<div class="info click"><span class="tag dir">..</span><span class="name">PARENT DIRECTORY</span></div>`;
+        b.firstChild.onclick = () => { const p = curPath.split("/").filter(Boolean); p.pop(); curPath = p.length ? p.join("/")+"/" : ""; render(); };
+        lEl.appendChild(b);
       }
 
-      if (totalItems === 0 && currentPath === "") {
-        fileListEl.innerHTML = `<div class="empty-state">No files or folders uploaded yet</div>`;
-        return;
+      if (!total && !curPath) { lEl.innerHTML = `<div class="empty">No files or folders uploaded yet</div>`; return; }
+
+      for (const d of dList) {
+        const r = document.createElement("div"); r.className = "row";
+        r.innerHTML = `<div class="info click"><span class="tag dir">DIR</span><span class="name">${esc(d.name)}</span><span class="meta">${d.count} FILE(S) / ${fmt(d.size)}</span></div><div class="row-btns"><button class="btn btn-sm">Download</button><button class="btn btn-sm btn-del">Delete</button></div>`;
+        r.children[0].onclick = () => { curPath += d.name + "/"; render(); };
+        r.children[1].children[0].onclick = () => dlDir(curPath + d.name + "/", d.name);
+        r.children[1].children[1].onclick = () => delDir(curPath + d.name + "/", d.name);
+        lEl.appendChild(r);
       }
 
-      for (const folder of folders) {
-        const row = document.createElement("div");
-        row.className = "file-row";
-        const infoDiv = document.createElement("div");
-        infoDiv.className = "item-info clickable";
-        infoDiv.innerHTML = `<span class="badge dir">DIR</span><span class="item-name">${escapeHtml(folder.name)}</span><span class="item-meta">${folder.count} FILE(S) / ${formatBytes(folder.totalSize)}</span>`;
-        infoDiv.addEventListener("click", () => { currentPath += folder.name + "/"; render(); });
-
-        const actions = document.createElement("div");
-        actions.className = "row-actions";
-        const dlBtn = document.createElement("button");
-        dlBtn.className = "btn btn-sm";
-        dlBtn.textContent = "Download";
-        dlBtn.addEventListener("click", (e) => { e.stopPropagation(); downloadFolderAsZip(currentPath + folder.name + "/", folder.name); });
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "btn btn-sm btn-delete";
-        delBtn.textContent = "Delete";
-        delBtn.addEventListener("click", (e) => { e.stopPropagation(); deleteFolder(currentPath + folder.name + "/", folder.name); });
-
-        actions.append(dlBtn, delBtn);
-        row.append(infoDiv, actions);
-        fileListEl.appendChild(row);
-      }
-
-      for (const file of filesInDir) {
-        const row = document.createElement("div");
-        row.className = "file-row";
-        const infoDiv = document.createElement("div");
-        infoDiv.className = "item-info";
-        infoDiv.innerHTML = `<span class="badge">FILE</span><span class="item-name">${escapeHtml(file.name)}</span><span class="item-meta">${formatBytes(file.size)}</span>`;
-
-        const actions = document.createElement("div");
-        actions.className = "row-actions";
-        const dlBtn = document.createElement("button");
-        dlBtn.className = "btn btn-sm";
-        dlBtn.textContent = "Download";
-        dlBtn.addEventListener("click", () => downloadSingleFile(file));
-
-        const delBtn = document.createElement("button");
-        delBtn.className = "btn btn-sm btn-delete";
-        delBtn.textContent = "Delete";
-        delBtn.addEventListener("click", () => deleteSingleFile(file));
-
-        actions.append(dlBtn, delBtn);
-        row.append(infoDiv, actions);
-        fileListEl.appendChild(row);
+      for (const f of files) {
+        const r = document.createElement("div"); r.className = "row";
+        r.innerHTML = `<div class="info"><span class="tag">FILE</span><span class="name">${esc(f.name)}</span><span class="meta">${fmt(f.size)}</span></div><div class="row-btns"><button class="btn btn-sm">Download</button><button class="btn btn-sm btn-del">Delete</button></div>`;
+        r.children[1].children[0].onclick = () => dlFile(f);
+        r.children[1].children[1].onclick = () => delFile(f);
+        lEl.appendChild(r);
       }
     }
 
-    function renderBreadcrumbs() {
-      breadcrumbsEl.innerHTML = "";
-      const rootCrumb = document.createElement("span");
-      rootCrumb.className = `crumb ${currentPath === "" ? "active" : ""}`;
-      rootCrumb.textContent = "ROOT";
-      rootCrumb.addEventListener("click", () => { currentPath = ""; render(); });
-      breadcrumbsEl.appendChild(rootCrumb);
-      if (!currentPath) return;
+    async function delRec(id) {
+      await Promise.all([
+        req(`${DB}/vault_data/${id}.json`, { method: "DELETE" }, 15000),
+        req(`${DB}/vault_meta/${id}.json`, { method: "DELETE" }, 15000)
+      ]);
+    }
 
-      let acc = "";
-      currentPath.split("/").filter(Boolean).forEach((part, idx, arr) => {
-        const sep = document.createElement("span");
-        sep.textContent = "/";
-        sep.st
+    async function delFile(f) {
+      if (!confirm(`Delete "${f.name}"?`)) return;
+      prog(`DELETING: ${f.name}`, "0 / 1 (0%)", 30);
+      try { await delRec(f.id); prog(`DELETED: ${f.name}`, "1 / 1 (100%)", 100); setTimeout(() => prog(""), 1200); load(); }
+      catch (e) { prog(`ERROR: ${e.message}`, "ERROR", 0); setTimeout(() => prog(""), 2500); }
+    }
+
+    async function delDir(pre, name) {
+      const list = allFiles.filter(f => f.fullPath.startsWith(pre));
+      if (!list.length || !confirm(`Delete folder "${name}" and all ${list.length} file(s)?`)) return;
+      let n = 0; prog(`DELETING: ${name}`, `0 / ${list.length} (0%)`, 0);
+      for (const f of list) {
+        try { await delRec(f.id); n++; const p = Math.round((n/list.length)*100); prog(`DELETING: ${name}`, `${n} / ${list.length} (${p}%)`, p); } catch {}
+      }
+      prog(`DELETED: ${name}`, `${n} / ${list.length} (100%)`, 100); setTimeout(() => prog(""), 1200); load();
+    }
+
+    async function getBlob(f) {
+      const r = await req(`${DB}/vault_data/${f.id}.json`, {}, 30000);
+      if (!r.ok) throw new Error(`HTTP ${r.status}`);
+      const d = await r.json();
+      if (!d?.base64) throw new Error("Empty data");
+      return toBlob(d.base64, d.type || f.type);
+    }
+
+    async function dlFile(f) {
+      prog(`DOWNLOADING: ${f.name}`, "0 / 1 (0%)", 20);
+      try {
+        const b = await getBlob(f);
+        prog(`DOWNLOADING: ${f.name}`, "1 / 1 (100%)", 100);
+        save(b, f.name); setTimeout(() => prog(""), 1200);
+      } catch (e) { prog(`ERROR: ${e.message}`, "ERROR", 0); setTimeout(() => prog(""), 2500); }
+    }
+
+    function loadJSZip() {
+      return new Promise((res, rej) => {
+        if (window.JSZip) return res(window.JSZip);
+        const s = document.createElement("script");
+        s.src = "https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js";
+        s.onload = () => res(window.JSZip);
+        s.onerror = () => rej(new Error("Could not load JSZip"));
+        document.head.appendChild(s);
+      });
+    }
+
+    async function dlDir(pre, name) {
+      const list = allFiles.filter(f => f.fullPath.startsWith(pre));
+      if (!list.length) return;
+      try {
+        prog(`LOADING ZIP ENGINE...`, `0 / ${list.length} (0%)`, 5);
+        const JSZipLib = await loadJSZip();
+        const zip = new JSZipLib();
+        let n = 0;
+        for (const f of list) {
+          const b = await getBlob(f);
+          zip.file(f.fullPath.slice(pre.length), b);
+          n++; const p = Math.round((n/list.length)*100);
+          prog(`PACKING: ${name}`, `${n} / ${list.length} (${p}%)`, p);
+        }
+        prog(`GENERATING ZIP...`, `${n} / ${list.length} (100%)`, 100);
+        save(await zip.generateAsync({ type: "blob" }), `${name}.zip`);
+        setTimeout(() => prog(""), 1200);
+      } catch (e) { prog(`ERROR: ${e.message}`, "ERROR", 0); setTimeout(() => prog(""), 2500); }
+    }
+
+    function save(blob, name) {
+      const u = URL.createObjectURL(blob), a = document.createElement("a");
+      a.href = u; a.download = name; document.body.appendChild(a); a.click(); a.remove(); URL.revokeObjectURL(u);
+    }
+
+    const esc = (s) => String(s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+    load();
+  </script>
+</body>
+</html>
