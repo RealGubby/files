@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>STORAGE</title>
-  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js" defer></script>
   <style>
     :root {
       --bg: #000000;
@@ -293,6 +293,10 @@
       font-size: 0.85rem;
       letter-spacing: 0.05em;
       text-transform: uppercase;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
     }
 
     input[type="file"] {
@@ -530,6 +534,7 @@
         const xhr = new XMLHttpRequest();
         xhr.open("PUT", url, true);
         xhr.setRequestHeader("Content-Type", "application/json");
+        xhr.timeout = 60000;
 
         xhr.upload.onprogress = (e) => {
           if (e.lengthComputable && onProgress) {
@@ -541,10 +546,11 @@
           if (xhr.status >= 200 && xhr.status < 300) {
             resolve();
           } else {
-            reject(new Error(`HTTP ${xhr.status}`));
+            reject(new Error(`HTTP ${xhr.status}: ${xhr.responseText || "Upload rejected"}`));
           }
         };
 
+        xhr.ontimeout = () => reject(new Error("Upload timed out"));
         xhr.onerror = () => reject(new Error("Network error"));
         xhr.send(JSON.stringify(payloadObj));
       });
@@ -558,6 +564,16 @@
       }
       const byteArray = new Uint8Array(byteNumbers);
       return new Blob([byteArray], { type: mimeType });
+    }
+
+    async function fetchWithTimeout(url, options = {}, timeoutMs = 10000) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), timeoutMs);
+      try {
+        return await fetch(url, { ...options, signal: controller.signal });
+      } finally {
+        clearTimeout(timer);
+      }
     }
 
     async function uploadItems(items) {
@@ -591,19 +607,23 @@
             }
           );
 
-          const metaRes = await fetch(`${DB_URL}/vault_meta/${fileId}.json`, {
-            method: "PUT",
-            headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              name: file.name,
-              fullPath: fullPath,
-              size: file.size,
-              type: file.type || "application/octet-stream",
-              uploadedAt: Date.now()
-            })
-          });
+          const metaRes = await fetchWithTimeout(
+            `${DB_URL}/vault_meta/${fileId}.json`,
+            {
+              method: "PUT",
+              headers: { "Content-Type": "application/json" },
+              body: JSON.stringify({
+                name: file.name,
+                fullPath: fullPath,
+                size: file.size,
+                type: file.type || "application/octet-stream",
+                uploadedAt: Date.now()
+              })
+            },
+            15000
+          );
 
-          if (!metaRes.ok) throw new Error("Failed to write metadata");
+          if (!metaRes.ok) throw new Error(`Metadata HTTP ${metaRes.status}`);
 
           completed++;
           const donePercent = Math.round((completed / total) * 100);
@@ -614,7 +634,7 @@
           );
         } catch (err) {
           console.error("Upload failed:", fullPath, err);
-          setProgress(`ERROR: ${file.name}`, `${completed} / ${total}`, Math.round((completed / total) * 100));
+          setProgress(`ERROR: ${err.message}`, `${completed} / ${total}`, Math.round((completed / total) * 100));
         }
       }
 
@@ -623,9 +643,12 @@
     }
 
     async function fetchMetadata() {
+      fileListEl.innerHTML = `<div class="empty-state">Connecting to database...</div>`;
       try {
-        const res = await fetch(`${DB_URL}/vault_meta.json`);
-        if (!res.ok) throw new Error("Database connection error");
+        const res = await fetchWithTimeout(`${DB_URL}/vault_meta.json`, {}, 10000);
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status} (${res.statusText || "Access Denied"})`);
+        }
         const data = await res.json();
 
         if (!data) {
@@ -639,7 +662,19 @@
         render();
       } catch (err) {
         console.error(err);
-        fileListEl.innerHTML = `<div class="empty-state">Database connection failed. Verify RTDB rules.</div>`;
+        const reason =
+          err.name === "AbortError"
+            ? "Connection timed out (10s). Check network or Firebase URL."
+            : escapeHtml(err.message);
+
+        fileListEl.innerHTML = `
+          <div class="empty-state">
+            <div>DATABASE CONNECTION FAILED</div>
+            <div style="font-size: 0.75rem; color: #a3a3a3; text-transform: none;">${reason}</div>
+            <button class="btn btn-sm" id="btnRetry">Retry</button>
+          </div>
+        `;
+        document.getElementById("btnRetry").addEventListener("click", fetchMetadata);
       }
     }
 
@@ -687,40 +722,4 @@
             <span class="item-name">PARENT DIRECTORY</span>
           </div>
         `;
-        backRow.querySelector(".item-info").addEventListener("click", navigateUp);
-        fileListEl.appendChild(backRow);
-      }
-
-      if (totalItems === 0 && currentPath === "") {
-        fileListEl.innerHTML = `<div class="empty-state">No files or folders uploaded yet</div>`;
-        return;
-      }
-
-      for (const folder of folders) {
-        const row = document.createElement("div");
-        row.className = "file-row";
-
-        const infoDiv = document.createElement("div");
-        infoDiv.className = "item-info clickable";
-        infoDiv.innerHTML = `
-          <span class="badge dir">DIR</span>
-          <span class="item-name">${escapeHtml(folder.name)}</span>
-          <span class="item-meta">${folder.count} FILE(S) / ${formatBytes(folder.totalSize)}</span>
-        `;
-        infoDiv.addEventListener("click", () => {
-          currentPath += folder.name + "/";
-          render();
-        });
-
-        const actionsDiv = document.createElement("div");
-        actionsDiv.className = "row-actions";
-
-        const dlBtn = document.createElement("button");
-        dlBtn.className = "btn btn-sm";
-        dlBtn.textContent = "Download";
-        dlBtn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          downloadFolderAsZip(currentPath + folder.name + "/", folder.name);
-        });
-
-        const delBtn = document.createEleme
+        backRow.querySelector(".item-info").addEventListener("click",
