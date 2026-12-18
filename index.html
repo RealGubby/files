@@ -69,6 +69,7 @@
 
   <script>
     const DB = "https://files-d7f0b-default-rtdb.firebaseio.com";
+    const CHUNK_SIZE = 2 * 1024 * 1024; // 2 MB Base64 chunks (avoids Firebase 10 MB string limit)
     const $ = (id) => document.getElementById(id);
     let allFiles = [], curPath = "", dragN = 0;
 
@@ -109,7 +110,7 @@
 
     const toB64 = (f) => new Promise((res, rej) => {
       const r = new FileReader();
-      r.onload = () => res(r.result.split(",")[1]);
+      r.onload = () => res((r.result.split(",")[1]) || "");
       r.onerror = rej;
       r.readAsDataURL(f);
     });
@@ -127,14 +128,17 @@
         x.setRequestHeader("Content-Type", "application/json");
         x.timeout = 60000;
         x.upload.onprogress = (e) => { if (e.lengthComputable && onP) onP(e.loaded / e.total); };
-        x.onload = () => (x.status >= 200 && x.status < 300) ? res() : rej(new Error("HTTP " + x.status));
+        x.onload = () => {
+          if (x.status >= 200 && x.status < 300) res();
+          else rej(new Error(`HTTP ${x.status}${x.responseText ? " - " + x.responseText.slice(0, 80) : ""}`));
+        };
         x.ontimeout = () => rej(new Error("Timeout"));
         x.onerror = () => rej(new Error("Network error"));
         x.send(JSON.stringify(obj));
       });
     }
 
-    async function req(url, opt = {}, ms = 10000) {
+    async function req(url, opt = {}, ms = 15000) {
       const c = new AbortController(), t = setTimeout(() => c.abort(), ms);
       try { return await fetch(url, { ...opt, signal: c.signal }); } finally { clearTimeout(t); }
     }
@@ -143,27 +147,47 @@
       if (!files.length) return;
       let done = 0, tot = files.length;
       prog(`UPLOADING: ${files[0].name}`, `0 / ${tot} (0%)`, 0);
+
       for (const file of files) {
         const id = "f_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7);
         try {
           const base64 = await toB64(file);
-          await putXHR(`${DB}/vault_data/${id}.json`, { base64, type: file.type || "application/octet-stream" }, r => {
-            const p = Math.round(((done + r * 0.9) / tot) * 100);
-            prog(`UPLOADING: ${file.name}`, `${done} / ${tot} (${p}%)`, p);
-          });
+          const mime = file.type || "application/octet-stream";
+
+          if (base64.length <= CHUNK_SIZE) {
+            await putXHR(`${DB}/vault_data/${id}.json`, { base64, type: mime, chunks: 0 }, r => {
+              const p = Math.round(((done + r * 0.9) / tot) * 100);
+              prog(`UPLOADING: ${file.name}`, `${done} / ${tot} (${p}%)`, p);
+            });
+          } else {
+            const totalChunks = Math.ceil(base64.length / CHUNK_SIZE);
+            for (let i = 0; i < totalChunks; i++) {
+              const part = base64.slice(i * CHUNK_SIZE, (i + 1) * CHUNK_SIZE);
+              await putXHR(`${DB}/vault_data/${id}/parts/${i}.json`, part, r => {
+                const fileFrac = (i + r) / totalChunks;
+                const p = Math.round(((done + fileFrac * 0.9) / tot) * 100);
+                prog(`UPLOADING: ${file.name} [${i + 1}/${totalChunks}]`, `${done} / ${tot} (${p}%)`, p);
+              });
+            }
+            await putXHR(`${DB}/vault_data/${id}/type.json`, mime);
+            await putXHR(`${DB}/vault_data/${id}/chunks.json`, totalChunks);
+          }
+
           const m = await req(`${DB}/vault_meta/${id}.json`, {
             method: "PUT", headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({ name: file.name, fullPath: curPath + file.name, size: file.size, type: file.type || "application/octet-stream" })
+            body: JSON.stringify({ name: file.name, fullPath: curPath + file.name, size: file.size, type: mime })
           }, 15000);
           if (!m.ok) throw new Error("HTTP " + m.status);
+
           done++;
           const dp = Math.round((done / tot) * 100);
           prog(done === tot ? "UPLOAD COMPLETE" : `UPLOADING: ${file.name}`, `${done} / ${tot} (${dp}%)`, dp);
         } catch (e) {
-          prog(`ERROR: ${e.message}`, `${done} / ${tot}`, Math.round((done / tot) * 100));
+          prog(`ERROR (${file.name}): ${e.message}`, `${done} / ${tot}`, Math.round((done / tot) * 100));
+          await req(`${DB}/vault_data/${id}.json`, { method: "DELETE" }, 10000).catch(() => {});
         }
       }
-      setTimeout(() => prog(""), 2500);
+      setTimeout(() => prog(""), 3000);
       load();
     }
 
@@ -264,11 +288,18 @@
     }
 
     async function getBlob(f) {
-      const r = await req(`${DB}/vault_data/${f.id}.json`, {}, 30000);
+      const r = await req(`${DB}/vault_data/${f.id}.json`, {}, 60000);
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       const d = await r.json();
-      if (!d?.base64) throw new Error("Empty data");
-      return toBlob(d.base64, d.type || f.type);
+      if (!d) throw new Error("Empty data");
+      let b64 = "";
+      if (d.chunks && d.parts) {
+        const arr = Array.isArray(d.parts) ? d.parts : Object.keys(d.parts).sort((a,b) => a - b).map(k => d.parts[k]);
+        b64 = arr.join("");
+      } else {
+        b64 = d.base64 || "";
+      }
+      return toBlob(b64, d.type || f.type);
     }
 
     async function dlFile(f) {
