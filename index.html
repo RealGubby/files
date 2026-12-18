@@ -69,7 +69,7 @@
 
   <script>
     const DB = "https://files-d7f0b-default-rtdb.firebaseio.com";
-    const CHUNK_SIZE = 2 * 1024 * 1024; // 2 MB Base64 chunks (avoids Firebase 10 MB string limit)
+    const CHUNK_SIZE = 7.5 * 1024 * 1024; // 7.5 MB Base64 chunks (avoids Firebase 10 MB string limit)
     const $ = (id) => document.getElementById(id);
     let allFiles = [], curPath = "", dragN = 0;
 
